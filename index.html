@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Entrega SULLAB</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#EEF2F7;color:#102A43;font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+header{background:#1F4E79;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}header b{font-size:18px}header small{display:block;opacity:.85;font-size:13px;margin-top:2px}
+main{padding:12px;max-width:560px;margin:0 auto}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(16,42,67,.08)}
+h2{font-size:15px;margin:0 0 8px;color:#1F4E79}
+label{display:block;font-size:13px;font-weight:700;color:#5B6B7C;margin:10px 0 4px}
+input{width:100%;font-size:18px;padding:12px;border:1.5px solid #C9D3DF;border-radius:12px;background:#fff;color:#102A43}
+button,a.b{display:block;width:100%;font:700 16px inherit;font-family:inherit;padding:14px;border-radius:12px;border:1.5px solid #1F4E79;background:#fff;color:#1F4E79;text-align:center;text-decoration:none;margin-top:8px;cursor:pointer}
+button.pri{background:#1F4E79;color:#fff}button.ok{background:#1F7A3E;border-color:#1F7A3E;color:#fff}button:disabled{opacity:.4}
+.row{display:flex;gap:8px}.row>*{flex:1;margin-top:8px}
+.st{border-left:5px solid #C9D3DF}.st.now{border-left-color:#E8A317}.st.done{border-left-color:#1F7A3E}
+.st .n{display:inline-block;min-width:26px;height:26px;line-height:26px;border-radius:50%;background:#1F4E79;color:#fff;text-align:center;font-weight:700;font-size:13px;margin-right:6px}
+.st b{font-size:16px}.st small{display:block;color:#5B6B7C;font-size:13px;margin-top:3px}
+.tm{font-size:14px;margin-top:6px;color:#102A43}.tm i{font-style:normal;color:#8A1C1C}
+.sub{font-size:13px;color:#5B6B7C}.warn{background:#FFF4D6;border-radius:12px;padding:10px;font-size:13px;margin-top:8px}
+textarea{width:100%;height:90px;font:12px ui-monospace,Menlo,monospace;border:1.5px solid #C9D3DF;border-radius:12px;padding:8px;margin-top:8px}
+</style>
+</head>
+<body>
+<header><b>Entrega SULLAB</b><small id="hsub">Rota do dia</small></header>
+<main id="app"></main>
+<script>
+/* Página do entregador. Recebe a rota do dia dentro do link (depois do #), grava só neste celular
+   e devolve um código curto para o escritório colar em "Viagens registradas". Não carrega a base de clientes. */
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const b64d=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return decodeURIComponent(escape(atob(t)))};
+const b64e=t=>btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const hm=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const fmtD=d=>d?d.split('-').reverse().join('/'):'';
+const num=v=>{const n=parseFloat(String(v||'').replace(/\./g,'').replace(',','.'));return isFinite(n)?n:null};
+const dist=(a,b,c,d)=>{const R=6371000,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return Math.round(2*R*Math.asin(Math.sqrt(h)))};
+let R=null,KEY='',S=null;
+try{const h=location.hash.replace(/^#/,'');if(h){R=JSON.parse(b64d(h));KEY='sullab_entrega_'+h.slice(0,40)+h.length}}catch(e){R=null}
+const load=()=>{try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}if(!S)S={o0:'',t0:0,p:R.p.map(()=>({a:0,s:0,da:null})),o1:'',t1:0,ped:'',abL:'',abV:'',fim:false}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+/* posição do GPS no instante do toque; se o celular negar ou demorar, grava só a hora */
+const gps=()=>new Promise(res=>{if(!navigator.geolocation)return res(null);let done=false;const t=setTimeout(()=>{if(!done){done=true;res(null)}},9000);
+ navigator.geolocation.getCurrentPosition(p=>{if(done)return;done=true;clearTimeout(t);res([p.coords.latitude,p.coords.longitude,Math.round(p.coords.accuracy||0)])},()=>{if(done)return;done=true;clearTimeout(t);res(null)},{enableHighAccuracy:true,timeout:8000,maximumAge:15000})});
+const nav=p=>'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(p[1]||(p[2]+','+p[3]));
+function code(){const o0=num(S.o0),o1=num(S.o1);
+ const j={v:1,d:R.d,q:R.q||'',vh:R.vh||'',o0,o1,t0:S.t0?hm(S.t0):'',t1:S.t1?hm(S.t1):'',ped:num(S.ped)||0,abL:num(S.abL)||0,abV:num(S.abV)||0,
+  p:R.p.map((p,i)=>[p[0],S.p[i].a?hm(S.p[i].a):'',S.p[i].s?hm(S.p[i].s):'',S.p[i].da]),pl:{km:R.km,c:R.c,cb:R.cb,pd:R.pd,kml:R.kml,pg:R.pg,s:R.s,e:R.p.map(p=>p[4]||'')}};
+ return 'SLB1.'+b64e(JSON.stringify(j))}
+function render(){
+ if(!R||!Array.isArray(R.p)){app.innerHTML='<div class="card"><h2>Link sem rota</h2><div class="sub">Abra o link que o escritório enviou pelo WhatsApp. Ele traz as paradas do dia.</div></div>';return}
+ load();$('#hsub').textContent=fmtD(R.d)+(R.q?' · '+R.q:'')+(R.vh?' · '+R.vh:'');
+ let h='';const started=!!S.t0,cur=S.p.findIndex(x=>!x.s);
+ if(!started){h+=`<div class="card"><h2>Saída da SULLAB</h2><div class="sub">${R.p.length} ${R.p.length>1?'paradas':'parada'} · previsto ${Math.round(R.km)} km · saída ${esc(R.s||'')}</div>
+  <label>Hodômetro na saída (km)</label><input id="o0" inputmode="numeric" placeholder="ex.: 84520" value="${esc(S.o0)}">
+  <button class="pri" id="bini">Iniciar a rota</button><div class="sub" style="margin-top:8px">Ao tocar nos botões, o celular grava a hora e a posição só naquele instante.</div></div>`}
+ else h+=`<div class="card"><h2>Rota iniciada às ${hm(S.t0)}</h2><div class="sub">Hodômetro na saída: ${esc(S.o0)} km</div></div>`;
+ R.p.forEach((p,i)=>{const s=S.p[i],cls=s.s?'done':(started&&i===cur?'now':'');
+  h+=`<div class="card st ${cls}"><span class="n">${i+1}</span><b>${esc(p[0])}</b><small>${esc(p[1]||'')}</small><small>Chegada prevista ${esc(p[4]||'—')} · ${p[5]||0} min no cliente</small>`;
+  if(s.a)h+=`<div class="tm">Chegou ${hm(s.a)}${s.s?' · saiu '+hm(s.s)+' · '+Math.max(0,Math.round((s.s-s.a)/6e4))+' min parado':''}${s.da!=null&&s.da>400?' <i>(marcado a '+(s.da>=1000?(s.da/1000).toFixed(1).replace('.',',')+' km':s.da+' m')+' do endereço)</i>':''}</div>`;
+  if(started&&!S.fim&&!s.s)h+=`<div class="row"><a class="b" href="${nav(p)}" target="_blank" rel="noopener">Navegar</a>${!s.a?`<button class="pri" data-a="${i}">Cheguei</button>`:`<button class="ok" data-s="${i}">Saí</button>`}</div>`;
+  h+='</div>'});
+ if(started&&cur<0&&!S.fim){h+=`<div class="card"><h2>${R.volta?'Volta para a SULLAB':'Fim da rota'}</h2>
+  ${R.volta?`<a class="b" href="${nav(['', 'Rua Orlando Brandão, 224 - Ano Bom, Barra Mansa - RJ'])}" target="_blank" rel="noopener">Navegar até a SULLAB</a>`:''}
+  <label>Hodômetro na chegada (km)</label><input id="o1" inputmode="numeric" value="${esc(S.o1)}">
+  <label>Pedágio pago (R$)</label><input id="ped" inputmode="decimal" placeholder="0,00" value="${esc(S.ped)}">
+  <label>Abasteceu? Litros</label><input id="abL" inputmode="decimal" placeholder="deixe vazio se não abasteceu" value="${esc(S.abL)}">
+  <label>Valor do abastecimento (R$)</label><input id="abV" inputmode="decimal" value="${esc(S.abV)}">
+  <button class="pri" id="bfim">Finalizar a rota</button></div>`}
+ if(S.fim){const c=code(),o0=num(S.o0),o1=num(S.o1),km=o0!=null&&o1!=null?o1-o0:null,txt='Viagem SULLAB '+fmtD(R.d)+(R.q?' · '+R.q:'')+(km!=null?' · '+km+' km':'')+'\n'+c;
+  h+=`<div class="card"><h2>Rota finalizada às ${hm(S.t1)}</h2><div class="sub">${km!=null?'Rodou '+km+' km (previsto '+Math.round(R.km)+' km).':''} Envie o resumo para o escritório.</div>
+  <a class="b" style="background:#1F7A3E;border-color:#1F7A3E;color:#fff" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>
+  <button id="bcp">Copiar o código</button><textarea id="cod" readonly>${esc(c)}</textarea>
+  <button id="bre">Corrigir os dados da chegada</button></div>`}
+ if(started&&!S.fim)h+='<button id="bzero" style="border-color:#C9D3DF;color:#5B6B7C;font-weight:400;font-size:14px">Recomeçar esta rota do zero</button>';
+ app.innerHTML=h;bind()}
+function bind(){
+ const on=(s,f)=>{const e=$(s);if(e)e.addEventListener('click',f)};
+ on('#bini',()=>{const v=$('#o0').value.trim();if(num(v)==null){alert('Digite o hodômetro da saída.');return}S.o0=v;S.t0=Date.now();save();render();scrollTo(0,0)});
+ app.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',async()=>{const i=+b.dataset.a;b.disabled=true;b.textContent='Gravando…';const t=Date.now(),g=await gps();S.p[i].a=t;S.p[i].da=g?dist(g[0],g[1],R.p[i][2],R.p[i][3]):null;save();render()}));
+ app.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.s;S.p[i].s=Date.now();save();render()}));
+ on('#bfim',()=>{const v=$('#o1').value.trim(),a=num(v),o0=num(S.o0);if(a==null){alert('Digite o hodômetro da chegada.');return}if(o0!=null&&a<o0){alert('O hodômetro da chegada está menor que o da saída ('+S.o0+').');return}
+  S.o1=v;S.ped=$('#ped').value.trim();S.abL=$('#abL').value.trim();S.abV=$('#abV').value.trim();if(!S.t1)S.t1=Date.now();S.fim=true;save();render()});
+ on('#bre',()=>{S.fim=false;save();render()});
+ on('#bcp',async()=>{const c=$('#cod');try{await navigator.clipboard.writeText(c.value)}catch(e){c.select();document.execCommand('copy')}$('#bcp').textContent='Código copiado'});
+ on('#bzero',()=>{if(confirm('Apagar as marcações desta rota neste celular?')){localStorage.removeItem(KEY);render();scrollTo(0,0)}});
+}
+render();
+</script>
+</body>
+</html>
