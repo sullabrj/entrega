@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Atendimento SULLAB</title>
+<style>body{margin:0;font-family:-apple-system,Arial,sans-serif;background:#EEF2F7;color:#1B2733;display:flex;min-height:100vh;align-items:center;justify-content:center}
+.b{background:#fff;border-radius:18px;padding:26px 22px;width:min(340px,86vw);box-shadow:0 4px 18px rgba(16,40,70,.12)}h1{font-size:19px;margin:0 0 4px;color:#1F4E79}p{margin:0 0 16px;font-size:14px;color:#5B6B7C}
+input[type=password]{width:100%;box-sizing:border-box;font-size:17px;padding:13px 14px;border:1.5px solid #C9D3DF;border-radius:12px}
+button{width:100%;margin-top:12px;font:700 16px -apple-system,Arial;padding:13px;border:0;border-radius:12px;background:#1F4E79;color:#fff}
+label{display:flex;gap:8px;align-items:center;font-size:14px;color:#3E4C59;margin-top:12px}label input{width:20px;height:20px}
+#m{font-size:14px;margin-top:12px;min-height:18px;color:#C0392B}</style></head><body>
+<form class="b" id="f"><h1>Atendimento SULLAB</h1><p>Área interna. Digite a senha para abrir.</p>
+<input type="password" id="s" autocomplete="current-password" placeholder="Senha" autofocus>
+<label><input type="checkbox" id="l" checked> Lembrar neste aparelho</label>
+<button id="go">Abrir</button><div id="m"></div></form>
+<script>
+(function(){
+const ITER=600000,VER='202612050930',K='sullab_at_web';
+const m=document.getElementById('m');
+async function abre(pw,lembrar){
+  m.style.color='#5B6B7C';m.textContent='Abrindo…';
+  try{
+    const buf=new Uint8Array(await (await fetch('dados.bin?v='+VER,{cache:'force-cache'})).arrayBuffer());
+    if(new TextDecoder().decode(buf.slice(0,8))!=='Salted__')throw new Error('arquivo');
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+    const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:buf.slice(8,16),iterations:ITER,hash:'SHA-256'},base,384));
+    const key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-CBC',false,['decrypt']);
+    let gz;try{gz=await crypto.subtle.decrypt({name:'AES-CBC',iv:bits.slice(32,48)},key,buf.slice(16));}catch(e){throw new Error('senha')}
+    const g=new Uint8Array(gz);if(g[0]!==0x1f||g[1]!==0x8b)throw new Error('senha');
+    const html=await new Response(new Blob([g]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    try{if(lembrar)localStorage.setItem(K,pw);else localStorage.removeItem(K)}catch(e){}
+    document.open();document.write(html);document.close();
+  }catch(e){
+    try{localStorage.removeItem(K)}catch(_){}
+    m.style.color='#C0392B';m.textContent=e.message==='senha'?'Senha incorreta.':'Não consegui abrir ('+e.message+'). Atualize o navegador ou tente de novo.';
+  }}
+document.getElementById('f').addEventListener('submit',ev=>{ev.preventDefault();const pw=document.getElementById('s').value;if(pw)abre(pw,document.getElementById('l').checked)});
+try{const sv=localStorage.getItem(K);if(sv)abre(sv,true)}catch(e){}
+})();
+</script></body></html>
