@@ -12,7 +12,7 @@ label{display:flex;gap:8px;align-items:center;font-size:14px;color:#3E4C59;margi
 <button id="go">Abrir</button><div id="m"></div></form>
 <script>
 (function(){
-const ITER=600000,CITER=1000,VER='202612081227',US={"eduardo": {"s": "929151209379d0491460f5d9ab55231f", "i": "f44a7384b160c1140952376d58d0f2b4", "c": "ZtakoTzZNgUlqV8fXese7cJ5sAceL/DH/trwbrHN3aGXjVbDnkvB7+4pgOx+OVpB25N6wVVMKo6iXUd5Yp7WF/cIqFR2z+LzNy/8azGfe3ApFEadU/Nc+4TwEJmbx+grqipc0Naq4MtiaKUnL+Y/VZdYAI7coBYugGLCG9MCE6Hm8HO70D8fkItG6teCPv+xVi6eZLSycbCE4cMQbQuS8w=="}, "pablogomes": {"s": "82c9fa67d278e582e995b97cb35fe0c9", "i": "1d9e1252dadc977aa28e8b75c9c90845", "c": "CbItAJCU/1GIH2HUhXmOVk3hTNwmymxQOollHKEVmqeecSkA+tRQYWldm69hl7Eney/LGyN2rukA2H0jDL5Oq+lTCJQf1rdwjbU3b68Yy9qKcUv6sxiUC3vQ9ntsfFjkTCJT+ove9CeMtG/D4eyHsg+I6MLBdlTJ2DguaMbtGs7legnSYZra5P3eyH4QbCcVYSIM3MLwVBuaIOk2AkD/C3l8rWU9OQsrem2ZehDNOXA="}},K='sullab_at_login',KV='sullab_at_web';
+const ITER=600000,CITER=1000,VER='202612081233',US={"eduardo": {"s": "929151209379d0491460f5d9ab55231f", "i": "e28008d06fcb015afc226de8de838ed0", "c": "kuGbULCpC0Rmd0Jb3AYOBMOCuXO70FdO6FDcWu5uGZ7b/0kh4QATU+G3OG6EoiJ/6faODyvkdVmL9RzkWCJG62E328cwdPUfATB2BoRWIXDZCs3rNbFqAnwswRYBA0uHsMNZJfgyULqKsHwRRTVdSGdYFLvH1TwimkkGNbkuMHubzx0DB4Xr5BedB5UcEeikf6ZoRYiktIMDSbp0l/OukQ=="}, "pablogomes": {"s": "82c9fa67d278e582e995b97cb35fe0c9", "i": "257f5a0ea6c3c058639e76b2737fe369", "c": "Ii7gfT/OujtFUhBbvM1C49yvV9cVTwr0O70Xqr3HWGRyF7sxLhPE2pztRHmSpdYUz2g7/BmfxHdgVBbnHh0aRtILnImmj9K9ECCh/HKFIspgfVb1lIZ4QJxwwFdC1c5V7OWJhtFoizrWdTxDV0oZtFoCcx86dk3tDXVRfPaEiZd2UTZBKoYpuTwmCQPxFJA0Mr7uaDN4dIZtGSRcZe7HFvQsz41xCmEMK+JeH7/EnSo="}},K='sullab_at_login',KV='sullab_at_web';
 const m=document.getElementById('m'),hx=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))),xh=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
 const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),nu=u=>String(u||'').trim().toLowerCase()||'eduardo';
 async function pb(pw,salt,it,bits){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},base,bits))}
@@ -31,6 +31,10 @@ async function abre(u,cred,lembrar){
     let html=await new Response(new Blob([g]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
     try{localStorage.removeItem(KV);if(lembrar)localStorage.setItem(K,JSON.stringify({u,c:xh(ch)}));else localStorage.removeItem(K);localStorage.setItem('sullab_user',q.nome)}catch(_){}
     html=html.replace('<head>','<head><script>window.__USR='+JSON.stringify({u,nome:q.nome,papel:q.papel}).replace(/</g,'\\u003c')+'<\/script>');
+    /* cor por login (Eduardo, 08/12/2026): o master abre em vinho e dourado, com o nome no topo; o vendedor fica no azul e verde, com o nome dele */
+    const nm=String(q.nome||u).replace(/[^\p{L}\p{N} .-]/gu,''),mst=q.papel==='master';
+    html=html.replace('</body>','<style>.brand h1::after{content:"'+(mst?'MASTER · ':'')+nm+'";display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;font:700 11px Arial;vertical-align:middle;color:#fff;background:'+(mst?'#7A1E2C':'#1F7A3E')+'}'
+      +(mst?'header::before{height:9px!important;background:linear-gradient(90deg,#7A1E2C 0%,#7A1E2C 70%,#C8A24A 100%)!important}.brand h1{color:#7A1E2C!important}.fh{background:linear-gradient(90deg,#7A1E2C 75%,#C8A24A)!important}header{border-bottom:2px solid #C8A24A!important}':'')+'</style></body>');
     document.open();document.write(html);document.close();
   }catch(e){
     try{localStorage.removeItem(K);localStorage.removeItem(KV)}catch(_){}
