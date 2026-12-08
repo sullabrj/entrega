@@ -1,36 +1,42 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Atendimento SULLAB</title>
 <style>body{margin:0;font-family:-apple-system,Arial,sans-serif;background:#EEF2F7;color:#1B2733;display:flex;min-height:100vh;align-items:center;justify-content:center}
 .b{background:#fff;border-radius:18px;padding:26px 22px;width:min(340px,86vw);box-shadow:0 4px 18px rgba(16,40,70,.12)}h1{font-size:19px;margin:0 0 4px;color:#1F4E79}p{margin:0 0 16px;font-size:14px;color:#5B6B7C}
-input[type=password]{width:100%;box-sizing:border-box;font-size:17px;padding:13px 14px;border:1.5px solid #C9D3DF;border-radius:12px}
+input[type=password],input[type=text]{width:100%;box-sizing:border-box;font-size:17px;padding:13px 14px;border:1.5px solid #C9D3DF;border-radius:12px}
 button{width:100%;margin-top:12px;font:700 16px -apple-system,Arial;padding:13px;border:0;border-radius:12px;background:#1F4E79;color:#fff}
 label{display:flex;gap:8px;align-items:center;font-size:14px;color:#3E4C59;margin-top:12px}label input{width:20px;height:20px}
 #m{font-size:14px;margin-top:12px;min-height:18px;color:#C0392B}</style></head><body>
-<form class="b" id="f"><h1>Atendimento SULLAB</h1><p>Área interna. Digite a senha para abrir.</p>
-<input type="password" id="s" autocomplete="current-password" placeholder="Senha" autofocus>
+<form class="b" id="f"><h1>Atendimento SULLAB</h1><p>Área interna. Entre com o seu usuário e a sua senha.</p>
+<input type="text" id="u" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Usuário" autofocus style="margin-bottom:10px">
+<input type="password" id="s" autocomplete="current-password" placeholder="Senha">
 <label><input type="checkbox" id="l" checked> Lembrar neste aparelho</label>
 <button id="go">Abrir</button><div id="m"></div></form>
 <script>
 (function(){
-const ITER=600000,VER='202612081202',K='sullab_at_web';
-const m=document.getElementById('m');
-async function abre(pw,lembrar){
+const ITER=600000,CITER=1000,VER='202612081213',US={"eduardo": {"s": "929151209379d0491460f5d9ab55231f", "i": "25b885cb8d3662ba080d5486e71c0783", "c": "btONazCXJvZGWfEannQRsXPV8FvPbWgWFE2i1tuf//ydmXtI3QLSEsUMpmGSJBa292+9YreR2ZjvoEn2VnQrTDDWV7y1kSAO1BCz98HVTFjkGmbUjLyzSDjdoHwIFwFMdI9oPRafK5RqeU2DJEgyPLjhy0tjabufoZadDcSpsAQ="}, "pablogomes": {"s": "82c9fa67d278e582e995b97cb35fe0c9", "i": "979d1023bcf6c0a672eff6ea9d56c1ad", "c": "EJ4rAsWkDHw2ejBey7q1ZirfQqVEAqyHniOA7D6IsfZ+YgO1qA8qE6zWk0YiWwypGdZ5zGcDBJqo/38D1hO0TPxT2y/6eAJ+Z+9q6+cmgJYmgW9s87yq6PNueaf9+RHWF9asMCKwHLWkHo67XAn0gMNtT88oJykbeqJSM+/MeZeqPWUoAYXgTtDM/DlaBQq7"}},K='sullab_at_login',KV='sullab_at_web';
+const m=document.getElementById('m'),hx=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))),xh=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),nu=u=>String(u||'').trim().toLowerCase()||'eduardo';
+async function pb(pw,salt,it,bits){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},base,bits))}
+async function abre(u,cred,lembrar){
   m.style.color='#5B6B7C';m.textContent='Abrindo…';
   try{
-    const buf=new Uint8Array(await (await fetch('dados.bin',{cache:'no-cache'})).arrayBuffer());
+    u=nu(u);const e=US[u];if(!e)throw new Error('senha');
+    const ch=cred.c?hx(cred.c):await pb(cred.pw,hx(e.s),ITER,256);let q;
+    try{const k=await crypto.subtle.importKey('raw',ch,'AES-CBC',false,['decrypt']);q=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-CBC',iv:hx(e.i)},k,b64(e.c))));if(!q||!q.k||q.u!==u)throw 0}catch(_){throw new Error('senha')}
+    const buf=new Uint8Array(await (await fetch('dados.bin?v='+VER,{cache:'no-cache'})).arrayBuffer());
     if(new TextDecoder().decode(buf.slice(0,8))!=='Salted__')throw new Error('arquivo');
-    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
-    const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:buf.slice(8,16),iterations:ITER,hash:'SHA-256'},base,384));
+    const bits=await pb(q.k,buf.slice(8,16),CITER,384);
     const key=await crypto.subtle.importKey('raw',bits.slice(0,32),'AES-CBC',false,['decrypt']);
-    let gz;try{gz=await crypto.subtle.decrypt({name:'AES-CBC',iv:bits.slice(32,48)},key,buf.slice(16));}catch(e){throw new Error('senha')}
-    const g=new Uint8Array(gz);if(g[0]!==0x1f||g[1]!==0x8b)throw new Error('senha');
-    const html=await new Response(new Blob([g]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-    try{if(lembrar)localStorage.setItem(K,pw);else localStorage.removeItem(K)}catch(e){}
+    let gz;try{gz=await crypto.subtle.decrypt({name:'AES-CBC',iv:bits.slice(32,48)},key,buf.slice(16));}catch(_){throw new Error('versão nova chegando, tente em 1 minuto')}
+    const g=new Uint8Array(gz);if(g[0]!==0x1f||g[1]!==0x8b)throw new Error('arquivo');
+    let html=await new Response(new Blob([g]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    try{localStorage.removeItem(KV);if(lembrar)localStorage.setItem(K,JSON.stringify({u,c:xh(ch)}));else localStorage.removeItem(K);localStorage.setItem('sullab_user',q.nome)}catch(_){}
+    html=html.replace('<head>','<head><script>window.__USR='+JSON.stringify({u,nome:q.nome,papel:q.papel}).replace(/</g,'\\u003c')+'<\/script>');
     document.open();document.write(html);document.close();
   }catch(e){
-    try{localStorage.removeItem(K)}catch(_){}
-    m.style.color='#C0392B';m.textContent=e.message==='senha'?'Senha incorreta.':'Não consegui abrir ('+e.message+'). Atualize o navegador ou tente de novo.';
+    try{localStorage.removeItem(K);localStorage.removeItem(KV)}catch(_){}
+    m.style.color='#C0392B';m.textContent=e.message==='senha'?'Usuário ou senha incorretos.':'Não consegui abrir ('+e.message+'). Atualize o navegador ou tente de novo.';
   }}
-document.getElementById('f').addEventListener('submit',ev=>{ev.preventDefault();const pw=document.getElementById('s').value;if(pw)abre(pw,document.getElementById('l').checked)});
-try{const sv=localStorage.getItem(K);if(sv)abre(sv,true)}catch(e){}
+document.getElementById('f').addEventListener('submit',ev=>{ev.preventDefault();const pw=document.getElementById('s').value;if(pw)abre(document.getElementById('u').value,{pw},document.getElementById('l').checked)});
+try{const sv=localStorage.getItem(K),ant=localStorage.getItem(KV);if(sv){const o=JSON.parse(sv);abre(o.u,{c:o.c},true)}else if(ant)abre('eduardo',{pw:ant},true)}catch(e){}
 })();
 </script></body></html>
