@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Atendimento SULLAB</title>
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" type="image/png" href="icone64.png"><link rel="apple-touch-icon" href="icone180.png"><title>Atendimento SULLAB</title>
 <style>body{margin:0;font-family:-apple-system,Arial,sans-serif;background:#EEF2F7;color:#1B2733;display:flex;min-height:100vh;align-items:center;justify-content:center}
 .b{background:#fff;border-radius:18px;padding:26px 22px;width:min(340px,86vw);box-shadow:0 4px 18px rgba(16,40,70,.12)}h1{font-size:19px;margin:0 0 4px;color:#1F4E79}p{margin:0 0 16px;font-size:14px;color:#5B6B7C}
 input[type=password],input[type=text]{width:100%;box-sizing:border-box;font-size:17px;padding:13px 14px;border:1.5px solid #C9D3DF;border-radius:12px}
@@ -12,7 +12,7 @@ label{display:flex;gap:8px;align-items:center;font-size:14px;color:#3E4C59;margi
 <button id="go">Abrir</button><div id="m"></div></form>
 <script>
 (function(){
-const ITER=600000,CITER=1000,VER='202612081337',US={"eduardo": {"s": "7f63b3e95c2c842924e35a00dfb9289c", "i": "bd578f2e2aff0a9c4f213b79309a6507", "c": "umEFEjZ70X+wGD06QHZvYgDjNE/QCqnok54cvLw+CFMXsqsTaOwZdd3s4sNOJOLtEZZjoSUubjXO3ZNvMfyv8CnHKT703aGKzRm99fPFEOlXm9wqyDAAG2MLqSh6OLvutoDiAIuNZ4n1evUK2zttZ0RJQMyjcaIQZyBrECiQpjVPkExcqlVLFzg1Vmk44akJwZ8R025wTKzIfjekerLwrg=="}, "pablogomes": {"s": "82c9fa67d278e582e995b97cb35fe0c9", "i": "a8189c4bed8ce286b6f91f139e5eb1ee", "c": "ERJERH4+wCga6gXrGZbaVAbYwJhBlPNOAERk4xp7DiC/lX/kehFfqZDkOmLaIrYuVKxanNRL1dhpT4kjdzRH9jngmXPZhNFuie8uSX9DA/Vbha/tz8+jlpO45Z30kuq/yjOuYGFxDFWzGMyCAM0UshwsUfwd2hDBreIvDZQE783bxNJ9U+rUvqnQOPHMLAMsjc2GkG1jrQW72IGIrSTljByao6MNh0bcPy8UO5XDreI="}},K='sullab_at_login',KV='sullab_at_web';
+const ITER=600000,CITER=1000,VER='202612081345',US={"eduardo": {"s": "7f63b3e95c2c842924e35a00dfb9289c", "i": "9ce70b84469ea926c02751ab61ac0f12", "c": "lMh6JpzzGaowKCUqV7chlDYgLvZtTwLPMN/iuG91xx6Dc8+AAOuZYWgadRNa8Cb5jWJ7kr8FkJU3Gga8H+aggCm+KUJDfUdRvoEycSc6+Rl8FuTr/dUsupVGVdoTSE3VDflEx3LJurQ7+Jc4Ij1U1rTZIhkruErhfa3WPWZ9Q++p6P/c9JEhCdIErb2N9HlwUVgmKppBsxFZ2fUYadoJCA=="}, "pablogomes": {"s": "82c9fa67d278e582e995b97cb35fe0c9", "i": "8e620b130ce726519bf098ad91d77983", "c": "sv2YP7WWwwO5d7A9F7U9oSGrYQHVRrtoHrRsQcRka2WZ95TCIytbLNLqwwDMoE54V4COlw2NIabpJtPiutcMUKQAMsitF3jvo8MH7Py9uVEvLom+HZqXNuyUhfFVRu4/cRbTlcRiu4dS2kM6QbsqK+bFpZ4+ShDfT299NZEuLjNR1hVqtcpWaOdTFZLmIBHQM/R8H73CfJ7mY4HBXazoPrlCdG2Qhst0/SIAC2vHaAk="}},K='sullab_at_login',KV='sullab_at_web';
 const m=document.getElementById('m'),hx=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))),xh=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
 const b64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),nu=u=>String(u||'').trim().toLowerCase()||'eduardo';
 async function pb(pw,salt,it,bits){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},base,bits))}
@@ -30,7 +30,7 @@ async function abre(u,cred,lembrar){
     const g=new Uint8Array(gz);if(g[0]!==0x1f||g[1]!==0x8b)throw new Error('arquivo');
     let html=await new Response(new Blob([g]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
     try{localStorage.removeItem(KV);if(lembrar)localStorage.setItem(K,JSON.stringify({u,c:xh(ch)}));else localStorage.removeItem(K);localStorage.setItem('sullab_user',q.nome)}catch(_){}
-    html=html.replace('<head>','<head><script>window.__USR='+JSON.stringify({u,nome:q.nome,papel:q.papel}).replace(/</g,'\\u003c')+'<\/script>');
+    html=html.replace('<head>','<head><link rel="icon" type="image/png" href="icone64.png"><link rel="apple-touch-icon" href="icone180.png"><script>window.__USR='+JSON.stringify({u,nome:q.nome,papel:q.papel}).replace(/</g,'\\u003c')+'<\/script>');
     /* cor por login (Eduardo, 08/12/2026): o master abre em vinho e dourado, com o nome no topo; o vendedor fica no azul e verde, com o nome dele */
     const nm=String(q.nome||u).replace(/[^\p{L}\p{N} .-]/gu,''),mst=q.papel==='master';
     html=html.replace('</body>','<style>.brand h1::after{content:"'+(mst?'MASTER · ':'')+nm+'";display:inline-block;margin-left:8px;padding:2px 9px;border-radius:999px;font:700 11px Arial;vertical-align:middle;color:#fff;background:'+(mst?'#7A1E2C':'#1F7A3E')+'}'
